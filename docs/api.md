@@ -1,0 +1,122 @@
+# API Reference
+
+Status: Draft. Once the backend exists, the OpenAPI/Swagger spec generated from the code is the source of truth, and this file becomes a short guide to it.
+
+## Conventions
+
+- Base path: `/api/v1`
+- Format: JSON requests and responses
+- Auth: `Authorization: Bearer <token>` for admin endpoints. Public endpoints need no token.
+- Tenant: for admin endpoints the shop comes from the token. For public endpoints it comes from the shop slug in the URL.
+- Money: integers in the shop's currency unit.
+- Errors use one shape:
+
+```json
+{
+  "error": {
+    "code": "ORDER_NOT_FOUND",
+    "message": "Order not found"
+  }
+}
+```
+
+Common status codes: `400` validation error, `401` not logged in, `403` role not allowed, `404` not found, `409` conflict (for example paying an already paid order).
+
+## Version 1 endpoints
+
+Version 1 implements: Auth, Menu, Orders, `POST /orders/:id/payments/manual`, `GET /orders/:id/payments`, `GET /orders/:id/receipt`, and `GET /public/receipts/:token`. Everything marked Later below is added in its own step (see [roadmap.md](roadmap.md)).
+
+## Auth
+
+| Method | Path | Roles | Description |
+| --- | --- | --- | --- |
+| POST | `/auth/login` | public | Log in with phone and password, returns a token |
+| GET | `/auth/me` | any | Current user and shop |
+
+## Menu (admin)
+
+| Method | Path | Roles | Description |
+| --- | --- | --- | --- |
+| GET | `/categories` | any | List categories |
+| POST | `/categories` | owner | Create a category |
+| PATCH | `/categories/:id` | owner | Edit or hide a category |
+| GET | `/menu-items` | any | List items, filter by category |
+| POST | `/menu-items` | owner | Create an item |
+| PATCH | `/menu-items/:id` | owner | Edit price, name, availability |
+
+## Orders (admin)
+
+| Method | Path | Roles | Description |
+| --- | --- | --- | --- |
+| POST | `/orders` | owner, cashier | Create an order with its items |
+| GET | `/orders` | any | List orders; filter by status, date, source |
+| GET | `/orders/:id` | any | Order details with items and payments |
+| PATCH | `/orders/:id/status` | owner, cashier, kitchen | Change order status; any listed role may set any status |
+
+Create order request:
+
+```json
+{
+  "customerName": "Optional",
+  "customerPhone": "Optional, needed for SMS",
+  "note": "Optional",
+  "items": [
+    { "menuItemId": "uuid", "quantity": 2, "note": "no onions" }
+  ]
+}
+```
+
+The server looks up prices from the menu and calculates subtotal, tax, and total. The client never sends prices.
+
+## Payments (admin)
+
+Version 1: only the manual endpoint and the list endpoint. The payment link endpoints are Later (L1 and L2).
+
+| Method | Path | Roles | Description |
+| --- | --- | --- | --- |
+| POST | `/orders/:id/payments/manual` | owner, cashier | Staff records a cash or card machine payment |
+| POST | `/orders/:id/payments/link` | owner, cashier | Create a PSP payment and return its link |
+| POST | `/orders/:id/payments/link/sms` | owner, cashier | Send the payment link to the customer by SMS |
+| GET | `/orders/:id/payments` | any | List payments for an order |
+
+## Payment callbacks (PSP) - Later (L2)
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET or POST | `/payments/callback/:provider` | PSP returns here after payment. The server verifies with the PSP before marking anything paid |
+
+## Receipts
+
+Version 1: receipt data for owner and cashier, and the public receipt page. Sending by SMS is Later (L1).
+
+| Method | Path | Roles | Description |
+| --- | --- | --- | --- |
+| GET | `/orders/:id/receipt` | owner, cashier | Receipt data for an order |
+| POST | `/orders/:id/receipt/sms` | owner, cashier | Send the receipt link by SMS |
+| GET | `/public/receipts/:token` | public | Public receipt page data |
+
+## Public storefront - Later (L3)
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/public/shops/:slug` | Shop info: name, hours, contact |
+| GET | `/public/shops/:slug/menu` | Categories and available items |
+| POST | `/public/shops/:slug/orders` | Place an online order, returns the order and a payment redirect |
+| GET | `/public/orders/:token` | Order status by tracking token |
+
+## Shops - Later (L6)
+
+No `/shops` endpoints in Version 1. The shop is resolved from the token or the shop slug, so the module only reads the `shops` table from inside other modules (see [architecture.md](architecture.md)).
+
+| Method | Path | Roles | Description |
+| --- | --- | --- | --- |
+| POST | `/shops` | platform admin (role not defined yet) | Create a shop and its owner account |
+| GET | `/shops/me` | any | Current shop profile and settings |
+| PATCH | `/shops/me` | owner | Edit shop profile and settings |
+| GET | `/shops` | platform admin (role not defined yet) | List every shop |
+
+## Rules for changing the API
+
+1. Additive changes (new fields, new endpoints) are safe. Removing or renaming needs a new version path.
+2. Every new endpoint gets an entry here or in the OpenAPI spec before it is merged.
+3. Every admin endpoint must apply tenant scoping and role checks, and have a test for both.
