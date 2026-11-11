@@ -9,6 +9,7 @@ const envSchema = z.object({
   DATABASE_URL: z.url("DATABASE_URL must be a valid PostgreSQL connection URL"),
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
   JWT_EXPIRES_IN: z.string().min(1).default("1d"),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
   APP_BASE_URL: z.url("APP_BASE_URL must be a valid URL"),
 });
 

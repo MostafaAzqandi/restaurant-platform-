@@ -41,22 +41,23 @@ Never commit real values. Keep a `.env.example` in the repository with placehold
 
 The API loads `.env` and validates every variable at startup (`src/config/env.ts`). If one is missing or malformed, the process exits with a message naming the variable instead of failing later at the first request.
 
-Version 1 needs only `NODE_ENV`, `PORT`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `APP_BASE_URL`. The PSP, SMS, and storefront variables are added with their later steps. Redis is not used in Version 1 (see decision 005), so `REDIS_URL` is added only if Redis is adopted later.
+Version 1 needs only `NODE_ENV`, `PORT`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `LOG_LEVEL`, and `APP_BASE_URL`. The PSP, SMS, and storefront variables are added with their later steps. Redis is not used in Version 1 (see decision 005), so `REDIS_URL` is added only if Redis is adopted later.
 
-| Variable                | Example                               | Description                    |
-| ----------------------- | ------------------------------------- | ------------------------------ |
-| `NODE_ENV`              | `production`                          | Environment name               |
-| `PORT`                  | `3000`                                | API port                       |
-| `DATABASE_URL`          | `postgresql://user:pass@host:5432/db` | PostgreSQL connection          |
-| `JWT_SECRET`            | long random string                    | Signs login tokens             |
-| `JWT_EXPIRES_IN`        | `1d`                                  | Token lifetime                 |
-| `PSP_NAME`              | TODO                                  | Chosen payment provider        |
-| `PSP_MERCHANT_ID`       | TODO                                  | Provider merchant identifier   |
-| `PSP_CALLBACK_BASE_URL` | `https://api.example.com`             | Where the PSP sends users back |
-| `SMS_PROVIDER`          | TODO                                  | Chosen SMS provider            |
-| `SMS_API_KEY`           | TODO                                  | SMS provider key               |
-| `APP_BASE_URL`          | `https://admin.example.com`           | Admin app URL                  |
-| `STOREFRONT_BASE_URL`   | `https://shop.example.com`            | Storefront URL                 |
+| Variable                | Example                               | Description                                        |
+| ----------------------- | ------------------------------------- | -------------------------------------------------- |
+| `NODE_ENV`              | `production`                          | Environment name                                   |
+| `PORT`                  | `3000`                                | API port                                           |
+| `DATABASE_URL`          | `postgresql://user:pass@host:5432/db` | PostgreSQL connection                              |
+| `JWT_SECRET`            | long random string                    | Signs login tokens                                 |
+| `JWT_EXPIRES_IN`        | `1d`                                  | Token lifetime                                     |
+| `LOG_LEVEL`             | `info`                                | `fatal`, `error`, `warn`, `info`, `debug`, `trace` |
+| `PSP_NAME`              | TODO                                  | Chosen payment provider                            |
+| `PSP_MERCHANT_ID`       | TODO                                  | Provider merchant identifier                       |
+| `PSP_CALLBACK_BASE_URL` | `https://api.example.com`             | Where the PSP sends users back                     |
+| `SMS_PROVIDER`          | TODO                                  | Chosen SMS provider                                |
+| `SMS_API_KEY`           | TODO                                  | SMS provider key                                   |
+| `APP_BASE_URL`          | `https://admin.example.com`           | Admin app URL                                      |
+| `STOREFRONT_BASE_URL`   | `https://shop.example.com`            | Storefront URL                                     |
 
 ## Deploying
 
@@ -97,6 +98,8 @@ Checklist:
 - PSP credentials for each shop are stored encrypted, not in plain text.
 
 ## Monitoring
+
+The application writes structured JSON logs with pino (decision 014); development prints them in a readable format through `pino-pretty`. The checklist below is about collecting and alerting on those logs in production, which happens in Step 6.
 
 - [ ] Application logs are collected and searchable
 - [ ] Error monitoring is set up and sends alerts

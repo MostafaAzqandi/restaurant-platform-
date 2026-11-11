@@ -119,3 +119,11 @@ Status: accepted
 Context: Step 1 of the roadmap required linting, formatting, and environment variable handling. The usual TypeScript choice, `typescript-eslint`, declares a peer dependency on `typescript >=4.8.4 <6.1.0` while this project uses TypeScript 7.0.2, so installing it fails with `ERESOLVE`; its canary build depends on an `@typescript/native` package that does not exist on npm.
 Decision: Lint with oxlint, which parses TypeScript itself and does not depend on the installed TypeScript version. Format with Prettier. Validate environment variables with `dotenv` plus a Zod schema in `src/config/env.ts`, so a missing or malformed variable stops the process at startup with a message naming the variable.
 Consequence: `npm run lint` and `npm run format:check` must pass before every commit, and `npm run typecheck` stays the type-level check because oxlint has no type-aware rules. If `typescript-eslint` gains TypeScript 7 support, type-aware linting (for example catching floating promises) can be added on top without replacing anything.
+
+## 014 - Pino for structured logging
+
+Date: 2026-11-11
+Status: accepted
+Context: Step 6 of the roadmap requires logs that are collected and searchable, and the API will need request logs carrying a request id and the shop id. Logging with `console.log` would have to be replaced later, and Fastify's own logger is pino in any case.
+Decision: Use pino from the start, through the single instance in `src/lib/logger.ts`. Development prints human-readable output through `pino-pretty`; every other environment writes one JSON object per line. The level comes from `LOG_LEVEL` (default `info`). Step 3 passes this same instance to Fastify, and modules log the shop id with `logger.child({ shopId })` instead of repeating it in every line.
+Consequence: `pino-pretty` stays a development dependency and is only referenced inside the development branch of the logger, so it is never loaded in production. This decision fixes the log format only; log collection, alerting, and the health endpoint remain in Step 6.

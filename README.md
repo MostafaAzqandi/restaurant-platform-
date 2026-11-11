@@ -11,6 +11,7 @@ Status: **Version 1, Step 1 (setup)** — see [docs/roadmap.md](docs/roadmap.md)
 - **Backend:** TypeScript, Fastify, Zod, Prisma, PostgreSQL
 - **Frontend:** Vue 3 + Vite admin PWA (built separately), Nuxt storefront later
 - **Tooling:** `tsc` for type checking, [oxlint](https://oxc.rs/) for linting, Prettier for formatting
+- **Logging:** Pino — structured JSON logs in production, pretty-printed in development
 
 ## Prerequisites
 
