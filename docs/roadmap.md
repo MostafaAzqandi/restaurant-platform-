@@ -2,7 +2,7 @@
 
 Approach: build a small version that works end to end in the restaurant first, then add one layer at a time. Tick items as they are finished. Every step also includes keeping its docs up to date.
 
-Last updated: 2026-11-10
+Last updated: 2026-11-11
 
 # Version 1 - usable on a real shift
 
@@ -17,9 +17,9 @@ Kept from day one because they are cheap now and painful later: `shop_id` on eve
 - [ ] Agree front end details with the front end developer: component library, design approach, UI language, calendar
 - [x] Working name chosen: `restaurant-platform` (can be renamed later)
 - [x] Create the Git repository
-- [ ] Set up the local environment: Node, PostgreSQL (Docker Compose)
-- [ ] Set up linting, formatting, and environment variable handling
-- [ ] Write a short README describing the project and how to run it
+- [x] Set up the local environment: Node, PostgreSQL 17 (installed directly; `docker-compose.yml` kept as an optional alternative)
+- [x] Set up linting, formatting, and environment variable handling
+- [x] Write a short README describing the project and how to run it
 - [x] Docs: move this `docs/` folder into the repository and fill in `overview.md`
 
 ## Step 2 - Data model

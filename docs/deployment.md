@@ -4,21 +4,31 @@ Status: Draft. Hosting is not chosen yet; fill in the blanks marked `TODO` when 
 
 ## Environments
 
-| Environment | Purpose | Notes |
-| --- | --- | --- |
-| Local | Development | Docker Compose for PostgreSQL |
-| Staging | Testing with the PSP sandbox | TODO: decide whether to have one |
-| Production | Real restaurant use | TODO: hosting provider |
+| Environment | Purpose                      | Notes                                                           |
+| ----------- | ---------------------------- | --------------------------------------------------------------- |
+| Local       | Development                  | PostgreSQL 17 installed directly; `docker-compose.yml` optional |
+| Staging     | Testing with the PSP sandbox | TODO: decide whether to have one                                |
+| Production  | Real restaurant use          | TODO: hosting provider                                          |
 
 ## Local setup
 
-Prerequisites: Node.js (LTS), Docker, Git.
+Prerequisites: Node.js (LTS), Git, and PostgreSQL 17.
+
+PostgreSQL runs natively on the developer machine (installed with `winget install PostgreSQL.PostgreSQL.17`). `docker-compose.yml` is kept as an optional alternative for CI or another machine; it must use the same database name, role, and password as `DATABASE_URL`.
+
+One-time database setup, matching the credentials in `.env.example`:
+
+```sql
+CREATE ROLE restaurant LOGIN PASSWORD 'restaurant';
+CREATE DATABASE restaurant_platform OWNER restaurant;
+```
+
+Then:
 
 ```bash
 git clone <repository-url>
 cd <project>
 cp .env.example .env        # then fill in the values
-docker compose up -d        # PostgreSQL
 npm install
 npx prisma migrate dev      # create tables
 npx prisma db seed          # demo shop and sample menu
@@ -29,22 +39,24 @@ npm run dev
 
 Never commit real values. Keep a `.env.example` in the repository with placeholders only.
 
+The API loads `.env` and validates every variable at startup (`src/config/env.ts`). If one is missing or malformed, the process exits with a message naming the variable instead of failing later at the first request.
+
 Version 1 needs only `NODE_ENV`, `PORT`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `APP_BASE_URL`. The PSP, SMS, and storefront variables are added with their later steps. Redis is not used in Version 1 (see decision 005), so `REDIS_URL` is added only if Redis is adopted later.
 
-| Variable | Example | Description |
-| --- | --- | --- |
-| `NODE_ENV` | `production` | Environment name |
-| `PORT` | `3000` | API port |
-| `DATABASE_URL` | `postgresql://user:pass@host:5432/db` | PostgreSQL connection |
-| `JWT_SECRET` | long random string | Signs login tokens |
-| `JWT_EXPIRES_IN` | `1d` | Token lifetime |
-| `PSP_NAME` | TODO | Chosen payment provider |
-| `PSP_MERCHANT_ID` | TODO | Provider merchant identifier |
-| `PSP_CALLBACK_BASE_URL` | `https://api.example.com` | Where the PSP sends users back |
-| `SMS_PROVIDER` | TODO | Chosen SMS provider |
-| `SMS_API_KEY` | TODO | SMS provider key |
-| `APP_BASE_URL` | `https://admin.example.com` | Admin app URL |
-| `STOREFRONT_BASE_URL` | `https://shop.example.com` | Storefront URL |
+| Variable                | Example                               | Description                    |
+| ----------------------- | ------------------------------------- | ------------------------------ |
+| `NODE_ENV`              | `production`                          | Environment name               |
+| `PORT`                  | `3000`                                | API port                       |
+| `DATABASE_URL`          | `postgresql://user:pass@host:5432/db` | PostgreSQL connection          |
+| `JWT_SECRET`            | long random string                    | Signs login tokens             |
+| `JWT_EXPIRES_IN`        | `1d`                                  | Token lifetime                 |
+| `PSP_NAME`              | TODO                                  | Chosen payment provider        |
+| `PSP_MERCHANT_ID`       | TODO                                  | Provider merchant identifier   |
+| `PSP_CALLBACK_BASE_URL` | `https://api.example.com`             | Where the PSP sends users back |
+| `SMS_PROVIDER`          | TODO                                  | Chosen SMS provider            |
+| `SMS_API_KEY`           | TODO                                  | SMS provider key               |
+| `APP_BASE_URL`          | `https://admin.example.com`           | Admin app URL                  |
+| `STOREFRONT_BASE_URL`   | `https://shop.example.com`            | Storefront URL                 |
 
 ## Deploying
 
@@ -93,10 +105,10 @@ Checklist:
 
 ## Incident quick guide
 
-| Symptom | First checks |
-| --- | --- |
-| Staff cannot log in | API health, database connection, `JWT_SECRET` unchanged |
-| Orders not saving | API logs, database disk space, migrations applied |
-| Payment stuck on pending | PSP status page, callback URL reachable, logs for the verify call |
-| SMS not arriving | SMS provider balance and status, phone number format |
-| Receipts will not print | Printer power and connection, print method setting, browser permissions |
+| Symptom                  | First checks                                                            |
+| ------------------------ | ----------------------------------------------------------------------- |
+| Staff cannot log in      | API health, database connection, `JWT_SECRET` unchanged                 |
+| Orders not saving        | API logs, database disk space, migrations applied                       |
+| Payment stuck on pending | PSP status page, callback URL reachable, logs for the verify call       |
+| SMS not arriving         | SMS provider balance and status, phone number format                    |
+| Receipts will not print  | Printer power and connection, print method setting, browser permissions |

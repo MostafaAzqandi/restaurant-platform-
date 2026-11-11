@@ -6,6 +6,7 @@ Template:
 
 ```markdown
 ## NNN - Title
+
 Date: YYYY-MM-DD
 Status: proposed | accepted | superseded by NNN
 Context: Why this came up.
@@ -16,6 +17,7 @@ Consequence: What this means going forward.
 ---
 
 ## 001 - Backend runs on a server, not in the shop
+
 Date: 2026-11-07
 Status: accepted
 Context: The restaurant only has a low-end PC, and the goal is that a small shop owner can run everything without needing a PC. A phone should work, but the app is not phone-first.
@@ -23,6 +25,7 @@ Decision: Host the backend in the cloud. The admin app is a responsive PWA that 
 Consequence: Printing cannot rely on a local PC, so it needs a browser, Bluetooth, or cloud-print method.
 
 ## 002 - Printing is optional, digital receipt comes first
+
 Date: 2026-11-07
 Status: accepted
 Context: Shops without a PC may not have a printer.
@@ -30,6 +33,7 @@ Decision: Every order gets a digital receipt with its own shareable link. Therma
 Consequence: Receipt data is one structure that feeds screen, SMS, and printer output.
 
 ## 003 - Modular monolith, multi-tenant from day one
+
 Date: 2026-11-07
 Status: accepted
 Context: The platform should be sellable to other shops, but it is built by one developer.
@@ -37,6 +41,7 @@ Decision: One backend with clean internal modules. Every table except `shops` ca
 Consequence: No service-to-service overhead now. Modules can be split out later if needed.
 
 ## 004 - Payments go through a PSP, with a manual fallback
+
 Date: 2026-11-07
 Status: accepted
 Context: Online payments via Shaparak are accessed through a licensed PSP, and POS device integration depends on the device vendor.
@@ -44,6 +49,7 @@ Decision: Integrate one PSP behind a `PaymentProvider` interface when its step c
 Consequence: The PSP can be swapped later. The restaurant needs a merchant account with the chosen PSP.
 
 ## 005 - Tech stack
+
 Date: 2026-11-07
 Status: accepted
 Context: The developer is comfortable with SQL and has only worked with Express on the backend. The front end is built by a separate developer experienced with Vue.js. Printers and POS devices do not favor a backend language.
@@ -51,6 +57,7 @@ Decision: Backend in TypeScript with Fastify, Zod, PostgreSQL, and Prisma. No Re
 Consequence: Fastify is the closest step from Express and generates the OpenAPI spec from the same Zod schemas used for validation. PostgreSQL is used instead of MongoDB because orders and payments are relational and need transactions. NestJS was considered and skipped because of its learning curve.
 
 ## 006 - Build a working Version 1 first, then expand
+
 Date: 2026-11-07
 Status: accepted
 Context: The project is built by one developer who also studies and works, and the goal is something that works in the restaurant, not a big plan.
@@ -58,6 +65,7 @@ Decision: Version 1 is staff login, menu management, walk-in orders, order statu
 Consequence: `shop_id` on every table except `shops`, and small interfaces for payment, SMS, and printing, are kept from the start. No multi-shop screens or integration code are built before Version 1 works.
 
 ## 007 - Responsive PWA, not phone-first
+
 Date: 2026-11-07
 Status: accepted
 Context: The shop may have no PC, but the app is not meant to be designed around phones only.
@@ -65,6 +73,7 @@ Decision: The admin app is a responsive PWA that works on phone, tablet, and PC 
 Consequence: Screens are designed to work at different sizes. Printing must not depend on a specific device.
 
 ## 008 - API-first split: one developer builds the backend, another builds the front end
+
 Date: 2026-11-07
 Status: accepted
 Context: The developer is comfortable with SQL and prefers backend work. The front end is built by a separate developer.
@@ -72,6 +81,7 @@ Decision: The backend publishes an OpenAPI spec as the contract. The front end i
 Consequence: The API contract for Version 1 must be agreed before Step 4 starts. The front end framework is agreed with the front end developer, not fixed in advance.
 
 ## 009 - Working name: restaurant-platform
+
 Date: 2026-11-07
 Status: accepted
 Context: A name is not urgent and checking domains and handles takes time.
@@ -79,6 +89,7 @@ Decision: Use `restaurant-platform` as the project and repository name for now.
 Consequence: The name can be changed later, ideally before the first public release or a second shop uses it.
 
 ## 010 - JWT for authentication
+
 Date: 2026-11-10
 Status: accepted
 Context: Step 3 of the roadmap listed "JWT or session tokens" as an open choice, while `deployment.md` already required `JWT_SECRET` and `JWT_EXPIRES_IN`, and the data model has no sessions table.
@@ -86,6 +97,7 @@ Decision: Use stateless JWTs signed with `JWT_SECRET`. A token carries the user 
 Consequence: `JWT_SECRET` and `JWT_EXPIRES_IN` are required from the first deploy. A token cannot be revoked before it expires, so `JWT_EXPIRES_IN` controls how long a logged-out or leaked token stays valid, and rotating `JWT_SECRET` logs everyone out. Moving to server-side sessions later would add a sessions table and change only the auth module.
 
 ## 011 - Each shop chooses its own currency
+
 Date: 2026-11-10
 Status: accepted
 Context: Money is stored as an integer, so every price depends on knowing whether the shop works in Rial or Toman. The data model only said to "decide once" and did not say who decides or where the choice is stored.
@@ -93,8 +105,17 @@ Decision: The shop owner chooses `rial` or `toman` when the shop is created. The
 Consequence: 1 Toman is 10 Rial, so the same physical price is a different integer in each unit. Switching a shop's currency later would mean converting every menu price and leaving old orders ambiguous, so the value is fixed once set and changing it is a manual migration, not a settings toggle. Receipts, SMS messages, and print output must carry the unit.
 
 ## 012 - Receipt data is a Zod schema, not a table
+
 Date: 2026-11-10
 Status: accepted
 Context: Decision 002 requires one receipt structure to feed the screen, the SMS message, and the printer. The structure was referenced as `ReceiptData` in `architecture.md` but never defined, which left open whether it should be persisted as a table.
 Decision: `ReceiptData` is a Zod schema assembled by a builder function from `shops`, `orders`, `order_items`, and `payments`. It is never stored. `GET /orders/:id/receipt` returns its parsed shape, and the SMS text and the 80mm print layout are derived from that same value.
 Consequence: There is no second copy to keep in sync, because every field already lives in a table and `order_items` carries `name_snapshot` and `unit_price`, so historical orders never change. The schema must include the shop currency unit (decision 011) or SMS and print output would silently assume one. `ReceiptPrinter.printReceipt` receives a `ReceiptData`, not an order.
+
+## 013 - oxlint and Prettier, with Zod-validated environment variables
+
+Date: 2026-11-11
+Status: accepted
+Context: Step 1 of the roadmap required linting, formatting, and environment variable handling. The usual TypeScript choice, `typescript-eslint`, declares a peer dependency on `typescript >=4.8.4 <6.1.0` while this project uses TypeScript 7.0.2, so installing it fails with `ERESOLVE`; its canary build depends on an `@typescript/native` package that does not exist on npm.
+Decision: Lint with oxlint, which parses TypeScript itself and does not depend on the installed TypeScript version. Format with Prettier. Validate environment variables with `dotenv` plus a Zod schema in `src/config/env.ts`, so a missing or malformed variable stops the process at startup with a message naming the variable.
+Consequence: `npm run lint` and `npm run format:check` must pass before every commit, and `npm run typecheck` stays the type-level check because oxlint has no type-aware rules. If `typescript-eslint` gains TypeScript 7 support, type-aware linting (for example catching floating promises) can be added on top without replacing anything.
