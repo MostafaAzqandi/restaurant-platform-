@@ -1,4 +1,4 @@
-const port: number = 3000;
+import { env } from "./config/env.js";
 
 type Dish = {
   name: string;
@@ -18,4 +18,4 @@ console.log(`Menu (${menu.length} dishes):`);
 for (const dish of menu) {
   console.log(`  ${dish.name} — ${formatPrice(dish.price)}`);
 }
-console.log(`Listening on http://localhost:${port}`);
+console.log(`Environment: ${env.NODE_ENV}, listening on http://localhost:${env.PORT}`);
