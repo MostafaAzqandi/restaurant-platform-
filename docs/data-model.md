@@ -17,114 +17,114 @@ Version 1 uses all tables below, but with fewer features: payments are recorded 
 
 ### shops
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid | Primary key |
-| name | text | Display name |
-| slug | text | Unique; used in storefront URLs |
-| phone | text | |
-| address | text | |
-| currency | enum | `rial` or `toman`; set when the shop is created, see decision 011 |
-| settings | jsonb | Per-shop settings, see below |
-| created_at | timestamptz | |
+| Column     | Type        | Notes                                                             |
+| ---------- | ----------- | ----------------------------------------------------------------- |
+| id         | uuid        | Primary key                                                       |
+| name       | text        | Display name                                                      |
+| slug       | text        | Unique; used in storefront URLs                                   |
+| phone      | text        |                                                                   |
+| address    | text        |                                                                   |
+| currency   | enum        | `rial` or `toman`; set when the shop is created, see decision 011 |
+| settings   | jsonb       | Per-shop settings, see below                                      |
+| created_at | timestamptz |                                                                   |
 
 Settings keys (draft, each added with the feature that needs it): `printing_enabled`, `tax_percent`, `opening_hours`, `branding`, `psp` (provider name; credentials are stored encrypted or in a secrets store, never in plain text).
 
 ### users
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid | |
-| shop_id | uuid | |
-| name | text | |
-| phone | text | Unique across all shops |
-| password_hash | text | Never store plain passwords |
-| role | enum | `owner`, `cashier`, `kitchen` |
-| is_active | boolean | |
-| created_at | timestamptz | |
+| Column        | Type        | Notes                         |
+| ------------- | ----------- | ----------------------------- |
+| id            | uuid        |                               |
+| shop_id       | uuid        |                               |
+| name          | text        |                               |
+| phone         | text        | Unique across all shops       |
+| password_hash | text        | Never store plain passwords   |
+| role          | enum        | `owner`, `cashier`, `kitchen` |
+| is_active     | boolean     |                               |
+| created_at    | timestamptz |                               |
 
 ### categories
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid | |
-| shop_id | uuid | |
-| name | text | |
-| sort_order | int | |
-| is_active | boolean | |
+| Column     | Type    | Notes |
+| ---------- | ------- | ----- |
+| id         | uuid    |       |
+| shop_id    | uuid    |       |
+| name       | text    |       |
+| sort_order | int     |       |
+| is_active  | boolean |       |
 
 ### menu_items
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid | |
-| shop_id | uuid | |
-| category_id | uuid | |
-| name | text | |
-| description | text | |
-| price | integer | In the shop's currency unit |
-| image_url | text | Optional |
-| is_available | boolean | Hide without deleting |
-| sort_order | int | |
+| Column       | Type    | Notes                       |
+| ------------ | ------- | --------------------------- |
+| id           | uuid    |                             |
+| shop_id      | uuid    |                             |
+| category_id  | uuid    |                             |
+| name         | text    |                             |
+| description  | text    |                             |
+| price        | integer | In the shop's currency unit |
+| image_url    | text    | Optional                    |
+| is_available | boolean | Hide without deleting       |
+| sort_order   | int     |                             |
 
 ### orders
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid | |
-| shop_id | uuid | |
-| number | int | Human-friendly, unique per shop |
-| source | enum | `in_store`, `online` |
-| status | enum | `new`, `preparing`, `ready`, `completed`, `cancelled` |
-| payment_status | enum | `unpaid`, `paid`, `refunded` |
-| customer_name | text | Optional |
-| customer_phone | text | Optional; needed for SMS |
-| note | text | |
-| subtotal | integer | |
-| tax | integer | |
-| total | integer | |
-| created_by | uuid | User id for in-store orders; null for online |
-| created_at | timestamptz | |
-| updated_at | timestamptz | |
+| Column         | Type        | Notes                                                 |
+| -------------- | ----------- | ----------------------------------------------------- |
+| id             | uuid        |                                                       |
+| shop_id        | uuid        |                                                       |
+| number         | int         | Human-friendly, unique per shop                       |
+| source         | enum        | `in_store`, `online`                                  |
+| status         | enum        | `new`, `preparing`, `ready`, `completed`, `cancelled` |
+| payment_status | enum        | `unpaid`, `paid`, `refunded`                          |
+| customer_name  | text        | Optional                                              |
+| customer_phone | text        | Optional; needed for SMS                              |
+| note           | text        |                                                       |
+| subtotal       | integer     |                                                       |
+| tax            | integer     |                                                       |
+| total          | integer     |                                                       |
+| created_by     | uuid        | User id for in-store orders; null for online          |
+| created_at     | timestamptz |                                                       |
+| updated_at     | timestamptz |                                                       |
 
 ### order_items
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid | |
-| shop_id | uuid | |
-| order_id | uuid | |
-| menu_item_id | uuid | |
-| name_snapshot | text | Item name at order time |
-| unit_price | integer | Price at order time |
-| quantity | int | |
-| note | text | For example "no onions" |
+| Column        | Type    | Notes                   |
+| ------------- | ------- | ----------------------- |
+| id            | uuid    |                         |
+| shop_id       | uuid    |                         |
+| order_id      | uuid    |                         |
+| menu_item_id  | uuid    |                         |
+| name_snapshot | text    | Item name at order time |
+| unit_price    | integer | Price at order time     |
+| quantity      | int     |                         |
+| note          | text    | For example "no onions" |
 
 ### payments
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid | |
-| shop_id | uuid | |
-| order_id | uuid | |
-| method | enum | Version 1: `cash`, `manual_card`. Later: `pos`, `link`, `online` |
-| provider | text | PSP name, if any (later) |
-| provider_ref | text | PSP reference; unique per provider (later) |
-| amount | integer | |
-| status | enum | `pending`, `paid`, `failed`, `cancelled`, `refunded` |
-| created_by | uuid | Staff user who recorded it; null for online payments |
-| created_at | timestamptz | |
-| paid_at | timestamptz | Version 1: set when staff records the payment. Later: set only after server-side PSP verification |
+| Column       | Type        | Notes                                                                                             |
+| ------------ | ----------- | ------------------------------------------------------------------------------------------------- |
+| id           | uuid        |                                                                                                   |
+| shop_id      | uuid        |                                                                                                   |
+| order_id     | uuid        |                                                                                                   |
+| method       | enum        | Version 1: `cash`, `manual_card`. Later: `pos`, `link`, `online`                                  |
+| provider     | text        | PSP name, if any (later)                                                                          |
+| provider_ref | text        | PSP reference; unique per provider (later)                                                        |
+| amount       | integer     |                                                                                                   |
+| status       | enum        | `pending`, `paid`, `failed`, `cancelled`, `refunded`                                              |
+| created_by   | uuid        | Staff user who recorded it; null for online payments                                              |
+| created_at   | timestamptz |                                                                                                   |
+| paid_at      | timestamptz | Version 1: set when staff records the payment. Later: set only after server-side PSP verification |
 
 ### receipts
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid | |
-| shop_id | uuid | |
-| order_id | uuid | |
-| public_token | text | Long random string for the shareable link |
-| created_at | timestamptz | |
+| Column       | Type        | Notes                                     |
+| ------------ | ----------- | ----------------------------------------- |
+| id           | uuid        |                                           |
+| shop_id      | uuid        |                                           |
+| order_id     | uuid        |                                           |
+| public_token | text        | Long random string for the shareable link |
+| created_at   | timestamptz |                                           |
 
 A receipt row is created at the same time as its order, so every order always has exactly one receipt and its shareable link works immediately.
 

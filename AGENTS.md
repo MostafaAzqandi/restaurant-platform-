@@ -8,10 +8,10 @@ Start at `docs/README.md` — it indexes every doc.
 
 ## Commands
 
-- `npm run dev`        tsx watch, no build step
-- `npm run typecheck`  tsc --noEmit — run before you finish
-- `npm run build`      emit to dist/
-- `npm start`          run compiled output
+- `npm run dev` tsx watch, no build step
+- `npm run typecheck` tsc --noEmit — run before you finish
+- `npm run build` emit to dist/
+- `npm start` run compiled output
 
 ## Git workflow
 

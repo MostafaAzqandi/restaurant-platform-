@@ -31,14 +31,14 @@ Scope: Version 1 implements Auth, Menu, Orders, manual payment recording, and di
 
 ## Modules
 
-| Module | Responsibility | Version |
-| --- | --- | --- |
-| Auth | Login, tokens, roles and permissions | 1 |
-| Shops | Shop profile and per-shop settings | 1 (data only; endpoints in L6) |
-| Menu | Categories and items, availability, prices | 1 |
-| Orders | Creating orders, items, status changes, listing | 1 |
-| Payments | Version 1: manual payment records. Later: PSP calls, callbacks, verification, SMS payment links | 1, then later |
-| Receipts | Receipt data and public receipt page; one structure feeds screen, SMS, and printer | 1 (digital), later (SMS, print) |
+| Module   | Responsibility                                                                                  | Version                         |
+| -------- | ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| Auth     | Login, tokens, roles and permissions                                                            | 1                               |
+| Shops    | Shop profile and per-shop settings                                                              | 1 (data only; endpoints in L6)  |
+| Menu     | Categories and items, availability, prices                                                      | 1                               |
+| Orders   | Creating orders, items, status changes, listing                                                 | 1                               |
+| Payments | Version 1: manual payment records. Later: PSP calls, callbacks, verification, SMS payment links | 1, then later                   |
+| Receipts | Receipt data and public receipt page; one structure feeds screen, SMS, and printer              | 1 (digital), later (SMS, print) |
 
 ### Shops in Version 1: data only
 
@@ -56,7 +56,11 @@ These are defined early so providers can be added later without changing busines
 ```typescript
 // Payments: swap the PSP without changing the order flow
 interface PaymentProvider {
-  createPayment(input: { orderId: string; amount: number; callbackUrl: string }): Promise<{ providerRef: string; redirectUrl: string }>;
+  createPayment(input: {
+    orderId: string;
+    amount: number;
+    callbackUrl: string;
+  }): Promise<{ providerRef: string; redirectUrl: string }>;
   verifyPayment(input: { providerRef: string }): Promise<{ paid: boolean; reference?: string }>;
 }
 
@@ -108,12 +112,12 @@ const ReceiptData = z.object({
 
 ## Printing options (later, step L4: decide after confirming the printer)
 
-| Option | Works on | Notes |
-| --- | --- | --- |
-| Print-friendly page with `window.print()` | Any browser | Simplest start, 80mm layout |
-| Bluetooth printer with Web Bluetooth | Chrome on Android | Phone prints directly; not available on iOS |
-| Bluetooth printer with the RawBT app | Android | Site hands the receipt to the app |
-| Cloud-print printer (Star CloudPRNT, Epson ePOS) | Any | Printer polls the server; no phone or PC needed; costs more |
+| Option                                           | Works on          | Notes                                                       |
+| ------------------------------------------------ | ----------------- | ----------------------------------------------------------- |
+| Print-friendly page with `window.print()`        | Any browser       | Simplest start, 80mm layout                                 |
+| Bluetooth printer with Web Bluetooth             | Chrome on Android | Phone prints directly; not available on iOS                 |
+| Bluetooth printer with the RawBT app             | Android           | Site hands the receipt to the app                           |
+| Cloud-print printer (Star CloudPRNT, Epson ePOS) | Any               | Printer polls the server; no phone or PC needed; costs more |
 
 ## Payment flow in Version 1 (manual)
 

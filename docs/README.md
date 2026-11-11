@@ -10,15 +10,15 @@ Version 1, Step 1 (setup). See [roadmap.md](roadmap.md) for what is done and wha
 
 ## Index
 
-| File | What it covers | Update when |
-| --- | --- | --- |
-| [overview.md](overview.md) | Goals, scope, users, stack | Scope or stack changes |
-| [architecture.md](architecture.md) | How the parts fit together | A new module or integration is added |
-| [decision-log.md](decision-log.md) | Why each major choice was made | Every time a major decision is made |
-| [data-model.md](data-model.md) | Tables, fields, tenant scoping | The schema changes |
-| [api.md](api.md) | Endpoint reference (draft) | An endpoint is added or changed |
-| [deployment.md](deployment.md) | Environments, env vars, backups, restore | Hosting or config changes |
-| [roadmap.md](roadmap.md) | Version 1 and later steps, as a checklist to tick off | Every time a task is finished |
+| File                               | What it covers                                        | Update when                          |
+| ---------------------------------- | ----------------------------------------------------- | ------------------------------------ |
+| [overview.md](overview.md)         | Goals, scope, users, stack                            | Scope or stack changes               |
+| [architecture.md](architecture.md) | How the parts fit together                            | A new module or integration is added |
+| [decision-log.md](decision-log.md) | Why each major choice was made                        | Every time a major decision is made  |
+| [data-model.md](data-model.md)     | Tables, fields, tenant scoping                        | The schema changes                   |
+| [api.md](api.md)                   | Endpoint reference (draft)                            | An endpoint is added or changed      |
+| [deployment.md](deployment.md)     | Environments, env vars, backups, restore              | Hosting or config changes            |
+| [roadmap.md](roadmap.md)           | Version 1 and later steps, as a checklist to tick off | Every time a task is finished        |
 
 ## Status labels
 
