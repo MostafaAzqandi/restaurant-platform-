@@ -1,7 +1,6 @@
-import { config as loadEnv } from "dotenv";
 import { z } from "zod";
-
-loadEnv();
+import "./load-env.js";
+import { logger } from "../lib/logger.js";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -16,11 +15,12 @@ const envSchema = z.object({
 const result = envSchema.safeParse(process.env);
 
 if (!result.success) {
-  console.error("Invalid environment variables:");
-  for (const issue of result.error.issues) {
-    console.error(`  ${issue.path.join(".") || "(root)"}: ${issue.message}`);
-  }
-  console.error("\nCheck your .env file against .env.example.");
+  const errors = result.error.issues.map((issue) => ({
+    variable: issue.path.join(".") || "(root)",
+    message: issue.message,
+  }));
+  logger.fatal({ errors }, "invalid environment variables, check .env against .env.example");
+  logger.flush();
   process.exit(1);
 }
 

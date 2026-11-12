@@ -47,8 +47,8 @@ See [docs/deployment.md](docs/deployment.md) for the one-time database setup
 ## Environment variables
 
 Copy `.env.example` to `.env`. The API validates every variable at startup
-(`src/config/env.ts`) and exits with a clear error if one is missing or invalid.
-Never commit `.env`.
+(`src/config/env.ts`) and, if one is missing or invalid, logs a structured
+`fatal` line naming it and exits with code 1. Never commit `.env`.
 
 ## Documentation
 

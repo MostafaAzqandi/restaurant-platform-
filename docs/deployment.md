@@ -39,7 +39,7 @@ npm run dev
 
 Never commit real values. Keep a `.env.example` in the repository with placeholders only.
 
-The API loads `.env` and validates every variable at startup (`src/config/env.ts`). If one is missing or malformed, the process exits with a message naming the variable instead of failing later at the first request.
+The API loads `.env` and validates every variable at startup (`src/config/env.ts`). If one is missing or malformed, the process logs a `fatal` line naming the variable and exits with code 1 instead of failing later at the first request.
 
 Version 1 needs only `NODE_ENV`, `PORT`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `LOG_LEVEL`, and `APP_BASE_URL`. The PSP, SMS, and storefront variables are added with their later steps. Redis is not used in Version 1 (see decision 005), so `REDIS_URL` is added only if Redis is adopted later.
 
