@@ -26,3 +26,12 @@ Thumbs.db
 # Test / coverage
 coverage/
 .nyc_output/
+
+# Prisma generated client
+/src/generated/prisma
+
+# Prisma skill sync artifacts
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
