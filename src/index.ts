@@ -1,4 +1,26 @@
-import { env } from "./config/env.js";
-import { logger } from "./lib/logger.js";
+import { config } from "dotenv";
+config({ quiet: true });
 
-logger.info({ environment: env.NODE_ENV, port: env.PORT }, "environment loaded, logger ready");
+import { PrismaClient } from "./generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
+
+async function main() {
+  // Test query: count tables
+  const shops = await prisma.shop.count();
+  const users = await prisma.user.count();
+  const categories = await prisma.category.count();
+  const menuItems = await prisma.menuItem.count();
+
+  console.log("Database connection works!");
+  console.log({ shops, users, categories, menuItems });
+}
+
+main()
+  .catch((e) => {
+    console.error("Query failed:", e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());
