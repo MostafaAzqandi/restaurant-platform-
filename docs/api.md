@@ -51,7 +51,7 @@ Version 1 implements: Auth, Menu, Orders, `POST /orders/:id/payments/manual`, `G
 | POST   | `/orders`            | owner, cashier          | Create an order with its items                          |
 | GET    | `/orders`            | any                     | List orders; filter by status, date, source             |
 | GET    | `/orders/:id`        | any                     | Order details with items and payments                   |
-| PATCH  | `/orders/:id/status` | owner, cashier, kitchen | Change order status; any listed role may set any status |
+| PATCH  | `/orders/:id/status` | owner, cashier          | Change order status; any listed role may set any status |
 
 Create order request:
 

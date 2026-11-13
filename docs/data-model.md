@@ -27,6 +27,7 @@ Version 1 uses all tables below, but with fewer features: payments are recorded 
 | currency   | enum        | `rial` or `toman`; set when the shop is created, see decision 011 |
 | settings   | jsonb       | Per-shop settings, see below                                      |
 | created_at | timestamptz |                                                                   |
+| updated_at | timestamptz | Auto-updated on every change                                      |
 
 Settings keys (draft, each added with the feature that needs it): `printing_enabled`, `tax_percent`, `opening_hours`, `branding`, `psp` (provider name; credentials are stored encrypted or in a secrets store, never in plain text).
 
@@ -39,9 +40,10 @@ Settings keys (draft, each added with the feature that needs it): `printing_enab
 | name          | text        |                               |
 | phone         | text        | Unique across all shops       |
 | password_hash | text        | Never store plain passwords   |
-| role          | enum        | `owner`, `cashier`, `kitchen` |
+| role          | enum        | `owner`, `cashier`            |
 | is_active     | boolean     |                               |
 | created_at    | timestamptz |                               |
+| updated_at    | timestamptz | Auto-updated on every change  |
 
 ### categories
 

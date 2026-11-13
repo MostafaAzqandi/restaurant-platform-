@@ -34,7 +34,7 @@ Kept from day one because they are cheap now and painful later: `shop_id` on eve
 ## Step 3 - Backend core
 
 - [ ] Authentication: login, password hashing, JWT (chosen over session tokens, see decision 010)
-- [ ] Roles and permissions (owner, cashier, kitchen)
+- [ ] Roles and permissions (owner, cashier)
 - [ ] Tenant scoping: every request resolves the shop and filters data by `shop_id`
 - [ ] Menu API: categories and items (create, edit, hide, price)
 - [ ] Orders API: create an order, add items, change status, list and filter orders
