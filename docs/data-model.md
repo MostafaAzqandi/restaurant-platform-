@@ -33,17 +33,17 @@ Settings keys (draft, each added with the feature that needs it): `printing_enab
 
 ### users
 
-| Column        | Type        | Notes                         |
-| ------------- | ----------- | ----------------------------- |
-| id            | uuid        |                               |
-| shop_id       | uuid        |                               |
-| name          | text        |                               |
-| phone         | text        | Unique across all shops       |
-| password_hash | text        | Never store plain passwords   |
-| role          | enum        | `owner`, `cashier`            |
-| is_active     | boolean     |                               |
-| created_at    | timestamptz |                               |
-| updated_at    | timestamptz | Auto-updated on every change  |
+| Column        | Type        | Notes                        |
+| ------------- | ----------- | ---------------------------- |
+| id            | uuid        |                              |
+| shop_id       | uuid        |                              |
+| name          | text        |                              |
+| phone         | text        | Unique across all shops      |
+| password_hash | text        | Never store plain passwords  |
+| role          | enum        | `owner`, `cashier`           |
+| is_active     | boolean     |                              |
+| created_at    | timestamptz |                              |
+| updated_at    | timestamptz | Auto-updated on every change |
 
 ### categories
 
