@@ -9,7 +9,6 @@ const prisma = new PrismaClient({ adapter });
 
 async function main() {
   // Test query: count tables
-  const pprisma = await prisma
   const shops = await prisma.shop.count();
   const users = await prisma.user.count();
   const categories = await prisma.category.count();
@@ -17,8 +16,6 @@ async function main() {
 
   console.log("Database connection works!");
   console.log({ shops, users, categories, menuItems });
-  console.log(pprisma);
-  
 }
 
 main()

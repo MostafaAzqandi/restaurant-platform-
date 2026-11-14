@@ -2,7 +2,7 @@
 
 Approach: build a small version that works end to end in the restaurant first, then add one layer at a time. Tick items as they are finished. Every step also includes keeping its docs up to date.
 
-Last updated: 2026-11-11
+Last updated: 2026-11-14
 
 # Version 1 - usable on a real shift
 
@@ -24,12 +24,12 @@ Kept from day one because they are cheap now and painful later: `shop_id` on eve
 
 ## Step 2 - Data model
 
-- [ ] Design the Version 1 tables: shops, users, categories, menu items, orders, order items, payments, receipts
-- [ ] Add `shop_id` to every table except `shops` and plan how queries are scoped by it
-- [ ] Define order statuses (new, preparing, ready, completed, cancelled) and payment statuses
-- [ ] Write the Prisma schema and run the first migration
-- [ ] Add seed data: one demo shop with a sample menu
-- [ ] Docs: update `data-model.md` to match the real schema
+- [x] Design the Version 1 tables: shops, users, categories, menu items, orders, order items, payments, receipts
+- [x] Add `shop_id` to every table except `shops` and plan how queries are scoped by it
+- [x] Define order statuses (new, preparing, ready, completed, cancelled) and payment statuses
+- [x] Write the Prisma schema and run the first migration
+- [x] Add seed data: one demo shop with a sample menu
+- [x] Docs: update `data-model.md` to match the real schema
 
 ## Step 3 - Backend core
 
