@@ -1,26 +1,19 @@
-import { config } from "dotenv";
-config({ quiet: true });
+import { env } from "./config/env.js";
+import { buildApp } from "./app.js";
 
-import { PrismaClient } from "./generated/prisma/client.js";
-import { PrismaPg } from "@prisma/adapter-pg";
-
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-const prisma = new PrismaClient({ adapter });
-
+/**
+ * Entry point. The app itself lives in `app.ts` so tests can build the same
+ * instance and inject requests into it without opening a port.
+ */
 async function main() {
-  // Test query: count tables
-  const shops = await prisma.shop.count();
-  const users = await prisma.user.count();
-  const categories = await prisma.category.count();
-  const menuItems = await prisma.menuItem.count();
+  const app = buildApp();
 
-  console.log("Database connection works!");
-  console.log({ shops, users, categories, menuItems });
+  await app.listen({ port: env.PORT, host: "0.0.0.0" });
+  app.log.info(`API listening on http://localhost:${env.PORT}`);
 }
 
-main()
-  .catch((e) => {
-    console.error("Query failed:", e);
-    process.exit(1);
-  })
-  .finally(() => prisma.$disconnect());
+main().catch((err) => {
+  // buildApp/listen failures happen before any request context exists.
+  console.error(err);
+  process.exit(1);
+});
