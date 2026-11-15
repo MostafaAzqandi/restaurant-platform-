@@ -15,7 +15,7 @@ async function main() {
     create: {
       name: "رستوران سنتی ایرانی",
       slug: "demo-restaurant",
-      phone: "۰۲۱-۱۲۳۴۵۶۷۸",
+      phone: "021-12345678",
       address: "تهران، خیابان ولیعصر",
       currency: "toman",
       settings: {
@@ -28,12 +28,12 @@ async function main() {
 
   // کاربران
   const owner = await prisma.user.upsert({
-    where: { phone: "۰۹۱۲۰۰۰۰۰۰۱" },
+    where: { phone: "09120000001" },
     update: {},
     create: {
       shopId: shop.id,
       name: "مدیر رستوران",
-      phone: "۰۹۱۲۰۰۰۰۰۰۱",
+      phone: "09120000001",
       passwordHash: "placeholder-will-hash-later",
       role: "owner",
     },
@@ -41,12 +41,12 @@ async function main() {
   console.log("کاربر:", owner.name);
 
   const cashier = await prisma.user.upsert({
-    where: { phone: "۰۹۱۲۰۰۰۰۰۰۲" },
+    where: { phone: "09120000002" },
     update: {},
     create: {
       shopId: shop.id,
       name: "صندوق‌دار",
-      phone: "۰۹۱۲۰۰۰۰۰۰۲",
+      phone: "09120000002",
       passwordHash: "placeholder-will-hash-later",
       role: "cashier",
     },
