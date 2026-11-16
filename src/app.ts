@@ -28,8 +28,6 @@ import { authRoutes } from "./modules/auth/routes.js";
 export function buildApp() {
   const app = Fastify({
     loggerInstance: logger,
-    // Keep4xx noise out of the error handler; Fastify logs them as warnings.
-    disableRequestLogging: false,
   });
 
   // Zod schemas validate requests and serialize responses; the same schemas
