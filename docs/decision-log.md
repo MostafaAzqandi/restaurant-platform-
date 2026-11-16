@@ -127,3 +127,12 @@ Status: accepted
 Context: Step 6 of the roadmap requires logs that are collected and searchable, and the API will need request logs carrying a request id and the shop id. Logging with `console.log` would have to be replaced later, and Fastify's own logger is pino in any case.
 Decision: Use pino from the start, through the single instance in `src/lib/logger.ts`. Development prints human-readable output through `pino-pretty`; every other environment writes one JSON object per line. The level comes from `LOG_LEVEL` (default `info`). Step 3 passes this same instance to Fastify, and modules log the shop id with `logger.child({ shopId })` instead of repeating it in every line. The environment check in `config/env.ts` reports failures through this same logger, so a start with a bad configuration produces a structured `fatal` line instead of a bare console message. Because of that the dependency points one way only (`config/env.ts` imports `lib/logger.ts`), and `.env` is loaded by `config/load-env.ts`, which both of them import.
 Consequence: `pino-pretty` stays a development dependency and is only referenced inside the development branch of the logger, so it is never loaded in production. This decision fixes the log format only; log collection, alerting, and the health endpoint remain in Step 6.
+
+
+## 015 - Password hashing with scrypt (Node built-in)
+
+Date: 2026-11-16
+Status: accepted
+Context: Step 3 needs password hashing for `POST /auth/login`. Options considered: bcrypt (needs native build tools, fails in some CI/Windows setups), argon2 (native dependency), scrypt (Node built-in `node:crypto`, no native deps). The project already avoids native dependencies where possible (decision 005: no Redis; password hashing was raised as needing a non-native choice).
+Decision: Use scrypt from Node's built-in `node:crypto` (no extra dependency). Stored format `scrypt$N$r$p$salt$hash` with salt and hash in base64, cost N=16384, block size r=8, parallelization p=1, keylen=64 — the parameters live next to the hash so raising cost later only affects new hashes while old rows still verify. Verification uses `timingSafeEqual` and fails closed (returns false, never throws) for malformed rows. Demo seed password `demo1234` for both users, printed on seed; development-only, never production.
+Consequence: No `bcrypt`/`argon2` native module to install or rebuild on Node upgrades. Hashes are memory-hard (OWASP floor for scrypt). Existing placeholder hashes in the seed are replaced with real scrypt hashes on re-seed.

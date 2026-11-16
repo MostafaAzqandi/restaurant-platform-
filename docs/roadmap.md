@@ -33,16 +33,16 @@ Kept from day one because they are cheap now and painful later: `shop_id` on eve
 
 ## Step 3 - Backend core
 
-- [ ] Authentication: login, password hashing, JWT (chosen over session tokens, see decision 010)
-- [ ] Roles and permissions (owner, cashier)
+- [x] Authentication: login, password hashing, JWT (chosen over session tokens, see decision 010)
+- [x] Roles and permissions (owner, cashier)
 - [ ] Tenant scoping: every request resolves the shop and filters data by `shop_id`
 - [ ] Menu API: categories and items (create, edit, hide, price)
 - [ ] Orders API: create an order, add items, change status, list and filter orders
 - [ ] Input validation and consistent error responses
 - [x] Structured logging with pino, one instance shared with Fastify (decision 014)
 - [ ] Automated tests for auth, tenant isolation, and order flow
-- [ ] API documentation (OpenAPI/Swagger)
-- [ ] Docs: update `api.md` and add decision-log entries for choices made
+- [x] API documentation (OpenAPI/Swagger)
+- [x] Docs: update `api.md` and add decision-log entries for choices made
 
 ## Step 4 - Admin app
 
