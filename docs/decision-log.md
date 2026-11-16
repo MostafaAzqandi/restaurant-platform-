@@ -128,7 +128,6 @@ Context: Step 6 of the roadmap requires logs that are collected and searchable, 
 Decision: Use pino from the start, through the single instance in `src/lib/logger.ts`. Development prints human-readable output through `pino-pretty`; every other environment writes one JSON object per line. The level comes from `LOG_LEVEL` (default `info`). Step 3 passes this same instance to Fastify, and modules log the shop id with `logger.child({ shopId })` instead of repeating it in every line. The environment check in `config/env.ts` reports failures through this same logger, so a start with a bad configuration produces a structured `fatal` line instead of a bare console message. Because of that the dependency points one way only (`config/env.ts` imports `lib/logger.ts`), and `.env` is loaded by `config/load-env.ts`, which both of them import.
 Consequence: `pino-pretty` stays a development dependency and is only referenced inside the development branch of the logger, so it is never loaded in production. This decision fixes the log format only; log collection, alerting, and the health endpoint remain in Step 6.
 
-
 ## 015 - Password hashing with scrypt (Node built-in)
 
 Date: 2026-11-16

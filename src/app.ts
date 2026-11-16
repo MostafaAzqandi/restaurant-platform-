@@ -95,11 +95,9 @@ export function buildApp() {
   });
 
   app.setNotFoundHandler((request, reply) => {
-    reply
-      .code(404)
-      .send({
-        error: { code: "NOT_FOUND", message: `Route ${request.method} ${request.url} not found` },
-      });
+    reply.code(404).send({
+      error: { code: "NOT_FOUND", message: `Route ${request.method} ${request.url} not found` },
+    });
   });
 
   // JWT verification for every protected route (decision 010). Registered
