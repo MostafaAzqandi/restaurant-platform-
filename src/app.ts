@@ -7,6 +7,7 @@ import {
   validatorCompiler,
 } from "fastify-type-provider-zod";
 import fastifySwagger from "@fastify/swagger";
+import fastifySwaggerUi from "@fastify/swagger-ui";
 import fastifyJwt from "@fastify/jwt";
 import { logger } from "./lib/logger.js";
 import { env } from "./config/env.js";
@@ -37,9 +38,21 @@ export function buildApp() {
 
   void app.register(fastifySwagger, {
     openapi: {
-      info: { title: "restaurant-platform API", version: "1.0.0" },
+      info: {
+        title: "restaurant-platform API",
+        description:
+          "Multi-tenant restaurant platform. Authenticate via POST /auth/login and send the token as `Authorization: Bearer <token>`.",
+        version: "1.0.0",
+      },
     },
     transform: jsonSchemaTransform,
+  });
+
+  // Interactive docs at /docs — the spec above rendered as Swagger UI, so
+  // every endpoint (including error shapes) can be tried out in the browser.
+  void app.register(fastifySwaggerUi, {
+    routePrefix: "/docs",
+    uiConfig: { docExpansion: "list", deepLinking: true },
   });
 
   app.setErrorHandler((error: FastifyError | AppError | Error, request, reply) => {
@@ -51,7 +64,9 @@ export function buildApp() {
     // Request body/params/query failed a Zod schema.
     if (hasZodFastifySchemaValidationErrors(error)) {
       const first = error.validation[0];
-      const message = first ? `${first.instancePath || "request"}: ${first.message}` : "Invalid request";
+      const message = first
+        ? `${first.instancePath || "request"}: ${first.message}`
+        : "Invalid request";
       reply.code(400).send({ error: { code: "VALIDATION_ERROR", message } });
       return;
     }
@@ -65,7 +80,10 @@ export function buildApp() {
     }
 
     const status =
-      "statusCode" in error && typeof error.statusCode === "number" && error.statusCode >= 400 && error.statusCode < 500
+      "statusCode" in error &&
+      typeof error.statusCode === "number" &&
+      error.statusCode >= 400 &&
+      error.statusCode < 500
         ? error.statusCode
         : 500;
     if (status >= 500) {
@@ -77,7 +95,11 @@ export function buildApp() {
   });
 
   app.setNotFoundHandler((request, reply) => {
-    reply.code(404).send({ error: { code: "NOT_FOUND", message: `Route ${request.method} ${request.url} not found` } });
+    reply
+      .code(404)
+      .send({
+        error: { code: "NOT_FOUND", message: `Route ${request.method} ${request.url} not found` },
+      });
   });
 
   // JWT verification for every protected route (decision 010). Registered
