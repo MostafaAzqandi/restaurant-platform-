@@ -3,9 +3,14 @@ config({ quiet: true });
 
 import { PrismaClient } from "../src/generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { hashPassword } from "../src/modules/auth/password.js";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
+
+// Demo login for both seeded users (see docs/deployment.md: seed data is
+// development-only, never run in production).
+const DEMO_PASSWORD = "demo1234";
 
 async function main() {
   // رستوران نمونه
@@ -27,14 +32,17 @@ async function main() {
   console.log("فروشگاه:", shop.name);
 
   // کاربران
+  const ownerPasswordHash = await hashPassword(DEMO_PASSWORD);
   const owner = await prisma.user.upsert({
     where: { phone: "09120000001" },
-    update: {},
+    // Also refresh the hash on re-seed so a placeholder row from an earlier
+    // run ends up with a working demo password.
+    update: { passwordHash: ownerPasswordHash },
     create: {
       shopId: shop.id,
       name: "مدیر رستوران",
       phone: "09120000001",
-      passwordHash: "placeholder-will-hash-later",
+      passwordHash: ownerPasswordHash,
       role: "owner",
     },
   });
@@ -42,16 +50,17 @@ async function main() {
 
   const cashier = await prisma.user.upsert({
     where: { phone: "09120000002" },
-    update: {},
+    update: { passwordHash: ownerPasswordHash },
     create: {
       shopId: shop.id,
       name: "صندوق‌دار",
       phone: "09120000002",
-      passwordHash: "placeholder-will-hash-later",
+      passwordHash: ownerPasswordHash,
       role: "cashier",
     },
   });
   console.log("کاربر:", cashier.name);
+  console.log("رمز عبور نمونه:", DEMO_PASSWORD);
 
   // دسته‌بندی‌ها
   const appetizers = await prisma.category.upsert({

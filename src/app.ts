@@ -7,8 +7,11 @@ import {
   validatorCompiler,
 } from "fastify-type-provider-zod";
 import fastifySwagger from "@fastify/swagger";
+import fastifyJwt from "@fastify/jwt";
 import { logger } from "./lib/logger.js";
+import { env } from "./config/env.js";
 import { AppError, codeForStatus } from "./lib/errors.js";
+import { authRoutes } from "./modules/auth/routes.js";
 
 /**
  * Builds the Fastify instance without listening, so tests can `app.inject()`
@@ -78,6 +81,11 @@ export function buildApp() {
   app.setNotFoundHandler((request, reply) => {
     reply.code(404).send({ error: { code: "NOT_FOUND", message: `Route ${request.method} ${request.url} not found` } });
   });
+
+  // JWT verification for every protected route (decision 010). Registered
+  // last so the error handler above is already in place when routes load.
+  void app.register(fastifyJwt, { secret: env.JWT_SECRET });
+  void app.register(authRoutes, { prefix: "/api/v1" });
 
   return app;
 }
