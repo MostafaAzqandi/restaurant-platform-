@@ -35,10 +35,10 @@ Kept from day one because they are cheap now and painful later: `shop_id` on eve
 
 - [x] Authentication: login, password hashing, JWT (chosen over session tokens, see decision 010)
 - [x] Roles and permissions (owner, cashier)
-- [ ] Tenant scoping: every request resolves the shop and filters data by `shop_id`
+- [x] Tenant scoping: every request resolves the shop and filters data by `shop_id`
 - [x] Menu API: categories and items (create, edit, hide, price)
-- [ ] Orders API: create an order, add items, change status, list and filter orders
-- [ ] Input validation and consistent error responses
+- [x] Orders API: create an order, add items, change status, list and filter orders
+- [x] Input validation and consistent error responses
 - [x] Structured logging with pino, one instance shared with Fastify (decision 014)
 - [ ] Automated tests for auth, tenant isolation, and order flow
 - [x] API documentation (OpenAPI/Swagger)

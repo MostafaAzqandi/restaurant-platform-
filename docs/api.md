@@ -94,12 +94,12 @@ and an item id from another shop answers `404 MENU_ITEM_NOT_FOUND`.
 
 ## Orders (admin)
 
-| Method | Path                 | Roles          | Description                                             |
-| ------ | -------------------- | -------------- | ------------------------------------------------------- |
-| POST   | `/orders`            | owner, cashier | Create an order with its items                          |
-| GET    | `/orders`            | any            | List orders; filter by status, date, source             |
-| GET    | `/orders/:id`        | any            | Order details with items and payments                   |
-| PATCH  | `/orders/:id/status` | owner, cashier | Change order status; any listed role may set any status |
+| Method | Path                 | Roles          | Description                                               |
+| ------ | -------------------- | -------------- | --------------------------------------------------------- |
+| POST   | `/orders`            | owner, cashier | Create an order with its items                            |
+| GET    | `/orders`            | any            | List orders, newest first; filter by status, source, time |
+| GET    | `/orders/:id`        | any            | Order details with items and payments                     |
+| PATCH  | `/orders/:id/status` | owner, cashier | Change order status; any listed role may set any status   |
 
 Create order request:
 
@@ -112,7 +112,27 @@ Create order request:
 }
 ```
 
-The server looks up prices from the menu and calculates subtotal, tax, and total. The client never sends prices.
+The server looks up prices from the menu and calculates subtotal, tax, and total. The client never sends prices — any `price` in the body is ignored.
+
+Rules:
+
+- `price` is an integer in the shop's currency unit. Tax is `subtotal * shops.settings.tax_percent / 100`, rounded to an integer; a shop with no valid `tax_percent` is not taxed.
+- Every `menuItemId` must exist **in this shop** and be available: unknown or foreign ids answer `404 MENU_ITEM_NOT_FOUND`, a hidden item answers `409 ITEM_UNAVAILABLE`, and the same `menuItemId` twice in one order is a `400`.
+- Each order gets a human-friendly `number` starting at 1 **per shop** (`in_store` source in Version 1), and `status: new`, `paymentStatus: unpaid`.
+- The response is the full order: the summary fields plus `items` (with `name` and `unitPrice` frozen at order time) and `payments` (empty until payments exist).
+
+List query parameters (all optional, filters combine):
+
+| Param    | Value                                                 | Notes                                   |
+| -------- | ----------------------------------------------------- | --------------------------------------- |
+| `status` | `new`, `preparing`, `ready`, `completed`, `cancelled` |                                         |
+| `source` | `in_store`, `online`                                  |                                         |
+| `from`   | ISO 8601 instant with offset, inclusive               | `2026-11-19T00:00:00%2B03:30`           |
+| `to`     | ISO 8601 instant with offset, exclusive               | the client sends the local day it means |
+| `limit`  | 1–200, default 50                                     |                                         |
+| `offset` | 0 or more, default 0                                  |                                         |
+
+The list returns summaries only (no `items` or `payments`); fetch one order for the detail. `PATCH /orders/:id/status` sets `status` only and never changes `paymentStatus`. An id from another shop answers `404 ORDER_NOT_FOUND` on every order endpoint.
 
 ## Payments (admin)
 
