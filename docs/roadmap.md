@@ -40,7 +40,7 @@ Kept from day one because they are cheap now and painful later: `shop_id` on eve
 - [x] Orders API: create an order, add items, change status, list and filter orders
 - [x] Input validation and consistent error responses
 - [x] Structured logging with pino, one instance shared with Fastify (decision 014)
-- [ ] Automated tests for auth, tenant isolation, and order flow
+- [x] Automated tests for auth, tenant isolation, and order flow
 - [x] API documentation (OpenAPI/Swagger)
 - [x] Docs: update `api.md` and add decision-log entries for choices made
 
