@@ -94,7 +94,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   typed.get(
     "/auth/me",
     {
-      preHandler: [requireAuth],
+      onRequest: [requireAuth],
       schema: {
         tags: ["auth"],
         summary: "Current user and shop",

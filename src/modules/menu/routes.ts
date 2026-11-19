@@ -168,7 +168,7 @@ export async function menuRoutes(app: FastifyInstance): Promise<void> {
   typed.get(
     "/categories",
     {
-      preHandler: [requireAuth],
+      onRequest: [requireAuth],
       schema: {
         tags: ["menu"],
         summary: "List the current shop's categories",
@@ -189,7 +189,7 @@ export async function menuRoutes(app: FastifyInstance): Promise<void> {
   typed.post(
     "/categories",
     {
-      preHandler: [requireAuth, requireRole("owner")],
+      onRequest: [requireAuth, requireRole("owner")],
       schema: {
         tags: ["menu"],
         summary: "Create a category",
@@ -224,7 +224,7 @@ export async function menuRoutes(app: FastifyInstance): Promise<void> {
   typed.patch(
     "/categories/:id",
     {
-      preHandler: [requireAuth, requireRole("owner")],
+      onRequest: [requireAuth, requireRole("owner")],
       schema: {
         tags: ["menu"],
         summary: "Edit or hide a category",
@@ -262,7 +262,7 @@ export async function menuRoutes(app: FastifyInstance): Promise<void> {
   typed.get(
     "/menu-items",
     {
-      preHandler: [requireAuth],
+      onRequest: [requireAuth],
       schema: {
         tags: ["menu"],
         summary: "List the current shop's menu items",
@@ -297,7 +297,7 @@ export async function menuRoutes(app: FastifyInstance): Promise<void> {
   typed.post(
     "/menu-items",
     {
-      preHandler: [requireAuth, requireRole("owner")],
+      onRequest: [requireAuth, requireRole("owner")],
       schema: {
         tags: ["menu"],
         summary: "Create a menu item",
@@ -346,7 +346,7 @@ export async function menuRoutes(app: FastifyInstance): Promise<void> {
   typed.patch(
     "/menu-items/:id",
     {
-      preHandler: [requireAuth, requireRole("owner")],
+      onRequest: [requireAuth, requireRole("owner")],
       schema: {
         tags: ["menu"],
         summary: "Edit a menu item",
