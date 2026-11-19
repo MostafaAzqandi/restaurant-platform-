@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { buildApp } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
+import { hashPassword } from "../src/modules/auth/password.js";
 import type { Prisma } from "../src/generated/prisma/client.js";
 
 /**
@@ -41,16 +42,26 @@ export async function signToken(
 
 /**
  * A real user row, for routes that write the user id into a table with a
- * foreign key. The password is never used: tokens are signed directly.
+ * foreign key to `users`, and for login tests. Pass `password` to store a
+ * real scrypt hash (decision 015) so `POST /auth/login` accepts it; without
+ * one the row is unusable for login but fine as a token subject. The phone
+ * comes back because it is the login identifier.
  */
 export async function createUser(
   shopId: string,
   role: "owner" | "cashier",
   name: string,
-): Promise<{ id: string; shopId: string; role: "owner" | "cashier" }> {
+  password?: string,
+): Promise<{ id: string; shopId: string; phone: string; role: "owner" | "cashier" }> {
   const phone = `09${randomUUID().replace(/-/g, "").slice(0, 9)}`;
   return prisma.user.create({
-    data: { shopId, name, phone, passwordHash: "test-only-hash", role },
+    data: {
+      shopId,
+      name,
+      phone,
+      passwordHash: password !== undefined ? await hashPassword(password) : "test-only-hash",
+      role,
+    },
   });
 }
 
