@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { buildApp } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
+import type { Prisma } from "../src/generated/prisma/client.js";
 
 /**
  * Shared fixtures for the integration tests.
@@ -25,23 +26,44 @@ export function auth(token: string): { authorization: string } {
 }
 
 /**
- * Signs a token exactly the way login would, without needing a user row:
- * the routes under test only read `shopId` and `role` from the verified JWT.
+ * Signs a token exactly the way login would: by default the subject is a
+ * random id, but pass a real user id when the route stores it (orders keep
+ * `created_by`, which has a foreign key to `users`).
  */
 export async function signToken(
   app: TestApp,
   shopId: string,
   role: "owner" | "cashier",
+  sub: string = randomUUID(),
 ): Promise<string> {
-  return app.jwt.sign({ sub: randomUUID(), shopId, role }, { expiresIn: "1h" });
+  return app.jwt.sign({ sub, shopId, role }, { expiresIn: "1h" });
+}
+
+/**
+ * A real user row, for routes that write the user id into a table with a
+ * foreign key. The password is never used: tokens are signed directly.
+ */
+export async function createUser(
+  shopId: string,
+  role: "owner" | "cashier",
+  name: string,
+): Promise<{ id: string; shopId: string; role: "owner" | "cashier" }> {
+  const phone = `09${randomUUID().replace(/-/g, "").slice(0, 9)}`;
+  return prisma.user.create({
+    data: { shopId, name, phone, passwordHash: "test-only-hash", role },
+  });
 }
 
 /** A throwaway shop; `prefix` becomes its name and the base of its slug. */
-export async function createShop(prefix: string, currency: "rial" | "toman" = "toman") {
+export async function createShop(
+  prefix: string,
+  currency: "rial" | "toman" = "toman",
+  settings: Prisma.InputJsonObject = {},
+) {
   const suffix = randomUUID().slice(0, 8);
   const slug = `${prefix}-${suffix}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
   return prisma.shop.create({
-    data: { name: prefix, slug, currency, settings: {} },
+    data: { name: prefix, slug, currency, settings },
   });
 }
 
