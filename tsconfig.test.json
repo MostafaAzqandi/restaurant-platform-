@@ -1,0 +1,12 @@
+{
+  // Type-checking for the test suite and the Vitest config. The main
+  // tsconfig.json cannot include them: its `rootDir` is ./src so that `npm run
+  // build` emits dist/index.js, and files outside that root would break the
+  // build. `npm run typecheck` runs both configs.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}
