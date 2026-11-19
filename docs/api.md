@@ -44,6 +44,24 @@ Version 1 implements: Auth, Menu, Orders, `POST /orders/:id/payments/manual`, `G
 | POST   | `/menu-items`     | owner | Create an item                 |
 | PATCH  | `/menu-items/:id` | owner | Edit price, name, availability |
 
+`POST /categories` body:
+
+```json
+{ "name": "Desserts", "sortOrder": 0 }
+```
+
+`sortOrder` is optional; when omitted the category is appended to the end of
+the shop's list.
+
+`PATCH /categories/:id` accepts any combination of `name`, `sortOrder`, and
+`isActive` (at least one). Setting `isActive` to `false` hides the category
+without deleting it or its items.
+
+Both category endpoints answer `404` with code `CATEGORY_NOT_FOUND` when the
+id does not exist **or belongs to another shop**, so one shop can never confirm
+that another shop's category id exists. `GET /categories` includes hidden
+categories and orders by `sortOrder`, so an owner can bring them back.
+
 ## Orders (admin)
 
 | Method | Path                 | Roles          | Description                                             |

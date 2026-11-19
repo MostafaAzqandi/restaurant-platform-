@@ -39,10 +39,16 @@ See [docs/deployment.md](docs/deployment.md) for the one-time database setup
 | `npm run build`        | Compile TypeScript to `dist/`       |
 | `npm start`            | Run the compiled output             |
 | `npm run typecheck`    | Type-check without emitting files   |
+| `npm test`             | Run the test suite once with Vitest |
+| `npm run test:watch`   | Run the tests in watch mode         |
 | `npm run lint`         | Lint with oxlint                    |
 | `npm run lint:fix`     | Lint and auto-fix                   |
 | `npm run format`       | Format the repository with Prettier |
 | `npm run format:check` | Check formatting without writing    |
+
+Tests are integration tests: they call the real app with `app.inject()` and
+write to the database from `.env`, so PostgreSQL must be running. Each test
+file creates its own fixtures and deletes them again when it finishes.
 
 ## Environment variables
 

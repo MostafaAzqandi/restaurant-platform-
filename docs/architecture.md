@@ -40,6 +40,17 @@ Scope: Version 1 implements Auth, Menu, Orders, manual payment recording, and di
 | Payments | Version 1: manual payment records. Later: PSP calls, callbacks, verification, SMS payment links | 1, then later                   |
 | Receipts | Receipt data and public receipt page; one structure feeds screen, SMS, and printer              | 1 (digital), later (SMS, print) |
 
+### Module layout
+
+Each module is a folder under `src/modules/` that exposes one Fastify plugin
+(`routes.ts`), registered in `src/app.ts` under the `/api/v1` prefix. Route
+guards (`requireAuth`, `requireRole`) are shared from
+`src/modules/auth/guards.ts`, and the shop id always comes from the verified
+JWT — never from the request body (tenant isolation rule 1 in
+[data-model.md](data-model.md)). Tests live in `test/`, run with `npm test`,
+and call the same app Fastify serves via `app.inject()` against the real
+database.
+
 ### Shops in Version 1: data only
 
 The Shops module exists in Version 1 but exposes no `/shops` endpoints. The shop row is created by the seed data and read from inside other modules:
