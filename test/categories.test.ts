@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { buildApp } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
+import { auth, createShop, deleteShops, signToken, startApp, type TestApp } from "./helpers.js";
 
 /**
  * Category endpoints (docs/api.md, "Menu (admin)").
@@ -9,13 +9,13 @@ import { prisma } from "../src/lib/prisma.js";
  * Two real shops are created per run and deleted in `afterAll`: tenant
  * isolation is proved against the actual database, not a mocked repository.
  * The tokens are signed by the app itself, so the role and shop claims are
- * exactly what a login would issue.
+ * exactly what a login would issue (see test/helpers.ts).
  *
  * Fixture rows are created in `beforeAll`, so read-only tests are declared
  * first and never see data the write tests add.
  */
 
-let app: Awaited<ReturnType<typeof buildApp>>;
+let app: TestApp;
 
 let shopAId: string;
 let shopBId: string;
@@ -30,30 +30,11 @@ let foreignCategoryId: string;
 let ownerToken: string;
 let cashierToken: string;
 
-function auth(token: string) {
-  return { authorization: `Bearer ${token}` };
-}
-
-async function sign(shopId: string, role: "owner" | "cashier"): Promise<string> {
-  return app.jwt.sign({ sub: randomUUID(), shopId, role }, { expiresIn: "1h" });
-}
-
 beforeAll(async () => {
-  app = buildApp();
-  await app.ready();
+  app = await startApp();
 
-  const suffix = randomUUID().slice(0, 8);
-  const shopA = await prisma.shop.create({
-    data: {
-      name: "Category Test A",
-      slug: `cat-test-a-${suffix}`,
-      currency: "toman",
-      settings: {},
-    },
-  });
-  const shopB = await prisma.shop.create({
-    data: { name: "Category Test B", slug: `cat-test-b-${suffix}`, currency: "rial", settings: {} },
-  });
+  const shopA = await createShop("Category Test A", "toman");
+  const shopB = await createShop("Category Test B", "rial");
   shopAId = shopA.id;
   shopBId = shopB.id;
 
@@ -70,14 +51,12 @@ beforeAll(async () => {
   drinksId = drinks.id;
   foreignCategoryId = foreign.id;
 
-  ownerToken = await sign(shopAId, "owner");
-  cashierToken = await sign(shopAId, "cashier");
+  ownerToken = await signToken(app, shopAId, "owner");
+  cashierToken = await signToken(app, shopAId, "cashier");
 });
 
 afterAll(async () => {
-  // Categories go with their shop (onDelete: Cascade), so one delete cleans
-  // every fixture row this file created.
-  await prisma.shop.deleteMany({ where: { id: { in: [shopAId, shopBId] } } });
+  await deleteShops([shopAId, shopBId]);
   await app.close();
 });
 
