@@ -62,6 +62,36 @@ id does not exist **or belongs to another shop**, so one shop can never confirm
 that another shop's category id exists. `GET /categories` includes hidden
 categories and orders by `sortOrder`, so an owner can bring them back.
 
+`GET /menu-items` takes an optional `?categoryId=` filter; the category must
+belong to the shop (`404 CATEGORY_NOT_FOUND` otherwise). Items come back grouped
+in the shop's category order, then by `sortOrder`, and unavailable items are
+included so an owner can bring them back.
+
+`POST /menu-items` body:
+
+```json
+{
+  "categoryId": "uuid",
+  "name": "Kebab",
+  "price": 100000,
+  "description": "Optional, or null",
+  "imageUrl": "https://example.com/kebab.jpg",
+  "isAvailable": true,
+  "sortOrder": 1
+}
+```
+
+Only `categoryId`, `name`, and `price` are required. `price` is an **integer**
+in the shop's currency unit (never a float; an order copies the menu price at
+order time, so a later menu edit never changes an old order). Without
+`sortOrder` the item is appended to the end of its category.
+
+`PATCH /menu-items/:id` accepts any combination of `categoryId`, `name`,
+`price`, `description`, `imageUrl`, `isAvailable`, and `sortOrder` (at least
+one). Send `description` or `imageUrl` as `null` to clear them. Moving an item
+to a category that belongs to another shop answers `404 CATEGORY_NOT_FOUND`,
+and an item id from another shop answers `404 MENU_ITEM_NOT_FOUND`.
+
 ## Orders (admin)
 
 | Method | Path                 | Roles          | Description                                             |
