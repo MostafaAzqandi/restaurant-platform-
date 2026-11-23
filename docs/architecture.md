@@ -132,8 +132,8 @@ const ReceiptData = z.object({
 
 ## Payment flow in Version 1 (manual)
 
-1. Staff opens an order and records a payment with a method (`cash` or `manual_card`) and the amount.
-2. The backend creates a payment with status `paid` and updates the order's payment status.
+1. Staff opens an order and records a payment with a method (`cash` or `manual_card`). The amount is always the order's total — the client never sends money (decision 017).
+2. The backend creates a payment with status `paid` and updates the order's payment status in the same transaction; a cancelled order answers `409 ORDER_CANCELLED` and an already-paid one answers `409 ORDER_ALREADY_PAID`.
 3. Only owner and cashier roles can record a payment, and every payment is tied to the staff user who recorded it.
 
 ## Payment flow later (link or online checkout, step L2)

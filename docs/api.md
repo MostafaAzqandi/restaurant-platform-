@@ -145,6 +145,45 @@ Version 1: only the manual endpoint and the list endpoint. The payment link endp
 | POST   | `/orders/:id/payments/link/sms` | owner, cashier | Send the payment link to the customer by SMS |
 | GET    | `/orders/:id/payments`          | any            | List payments for an order                   |
 
+`POST /orders/:id/payments/manual` body:
+
+```json
+{ "method": "cash" }
+```
+
+`method` is `cash` or `manual_card` — the Version 1 methods; `pos`, `link`,
+and `online` arrive with their later steps. There is deliberately **no
+`amount` field**: the server charges the order's own total (invariant 3,
+decision 017), so a payment can never disagree with the order it pays for.
+The response is the payment (`201`):
+
+```json
+{
+  "id": "uuid",
+  "method": "cash",
+  "amount": 110000,
+  "status": "paid",
+  "createdAt": "2026-11-23T10:00:00.000Z",
+  "paidAt": "2026-11-23T10:00:00.000Z"
+}
+```
+
+The row is created with `status: paid`, `paidAt` set, and `createdBy` equal
+to the logged-in user; the order's `paymentStatus` flips to `paid` in the
+same transaction.
+
+Rules:
+
+- The order must exist in this shop: an unknown or foreign id answers
+  `404 ORDER_NOT_FOUND`.
+- Paying an order that is already paid answers `409 ORDER_ALREADY_PAID`.
+- Paying a cancelled order answers `409 ORDER_CANCELLED`.
+- Two simultaneous recordings are safe: exactly one succeeds, the other gets
+  `409 ORDER_ALREADY_PAID`.
+
+`GET /orders/:id/payments` lists the order's payments oldest first, and is
+empty while the order is unpaid.
+
 ## Payment callbacks (PSP) - Later (L2)
 
 | Method      | Path                           | Description                                                                                   |
