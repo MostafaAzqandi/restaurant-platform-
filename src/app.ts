@@ -15,6 +15,7 @@ import { AppError, codeForStatus } from "./lib/errors.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import { menuRoutes } from "./modules/menu/routes.js";
 import { orderRoutes } from "./modules/orders/routes.js";
+import { paymentRoutes } from "./modules/payments/routes.js";
 
 /**
  * Builds the Fastify instance without listening, so tests can `app.inject()`
@@ -108,6 +109,7 @@ export function buildApp() {
   void app.register(authRoutes, { prefix: "/api/v1" });
   void app.register(menuRoutes, { prefix: "/api/v1" });
   void app.register(orderRoutes, { prefix: "/api/v1" });
+  void app.register(paymentRoutes, { prefix: "/api/v1" });
 
   return app;
 }
