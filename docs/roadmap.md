@@ -2,7 +2,7 @@
 
 Approach: build a small version that works end to end in the restaurant first, then add one layer at a time. Tick items as they are finished. Every step also includes keeping its docs up to date.
 
-Last updated: 2026-11-23
+Last updated: 2026-11-27
 
 # Version 1 - usable on a real shift
 
@@ -57,7 +57,7 @@ Kept from day one because they are cheap now and painful later: `shop_id` on eve
 ## Step 5 - Manual payment and digital receipt
 
 - [x] Manual payment: staff records cash or card machine payment on an order
-- [ ] Receipt data model: one structure that will later feed screen, SMS, and printer outputs
+- [x] Receipt data model: one structure that will later feed screen, SMS, and printer outputs
 - [ ] Digital receipt page with its own shareable link
 - [ ] Docs: update `data-model.md` and `api.md` for payments and receipts
 

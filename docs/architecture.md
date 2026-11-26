@@ -88,36 +88,38 @@ interface ReceiptPrinter {
 
 ### Receipt data (decision 012)
 
-`ReceiptData` is a Zod schema built from `shops`, `orders`, `order_items`, and `payments`. It is never stored as a table. Draft shape:
+`ReceiptData` is a Zod schema built from `shops`, `orders`, `order_items`, and `payments`. It is never stored as a table. Shape as implemented in `src/modules/receipts/receipt-data.ts` (nullable fields follow the real columns: a receipt exists before any payment, and `address`, `phone`, `note`, `paid_at` are nullable):
 
 ```typescript
 const ReceiptData = z.object({
   shop: z.object({
     name: z.string(),
-    address: z.string(),
-    phone: z.string(),
+    address: z.string().nullable(),
+    phone: z.string().nullable(),
     currency: z.enum(["rial", "toman"]),
   }),
   order: z.object({
-    number: z.number(),
+    number: z.number().int(),
     createdAt: z.string(),
-    subtotal: z.number(),
-    tax: z.number(),
-    total: z.number(),
+    subtotal: z.number().int(),
+    tax: z.number().int(),
+    total: z.number().int(),
   }),
   items: z.array(
     z.object({
       name: z.string(),
-      quantity: z.number(),
-      unitPrice: z.number(),
-      note: z.string().optional(),
+      quantity: z.number().int(),
+      unitPrice: z.number().int(),
+      note: z.string().nullable(),
     }),
   ),
-  payment: z.object({
-    method: z.enum(["cash", "manual_card"]),
-    amount: z.number(),
-    paidAt: z.string(),
-  }),
+  payment: z
+    .object({
+      method: z.enum(["cash", "manual_card"]),
+      amount: z.number().int(),
+      paidAt: z.string().nullable(),
+    })
+    .nullable(),
 });
 ```
 
