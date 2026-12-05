@@ -4,7 +4,8 @@ A multi-tenant restaurant platform: a Fastify API plus a Vue 3 admin PWA, with a
 public storefront later. It first runs one restaurant and is designed to be sold
 to other shops.
 
-Status: **Version 1, Step 1 (setup)** — see [docs/roadmap.md](docs/roadmap.md).
+Status: **Version 1, Step 3 (backend core) complete — next is Step 4 (admin
+app)** — see [docs/roadmap.md](docs/roadmap.md).
 
 ## Stack
 

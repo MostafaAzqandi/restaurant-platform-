@@ -2,11 +2,11 @@
 
 A multi-tenant restaurant platform (API plus admin PWA) with a separate public storefront. It first runs one restaurant and is designed to be sold to other shops later.
 
-Last updated: 2026-11-10
+Last updated: 2026-12-05
 
 ## Current stage
 
-Version 1, Step 1 (setup). See [roadmap.md](roadmap.md) for what is done and what is next.
+Version 1, Step 3 (backend core) complete; Step 4 (admin app) is next. See [roadmap.md](roadmap.md) for what is done and what is next.
 
 ## Index
 
