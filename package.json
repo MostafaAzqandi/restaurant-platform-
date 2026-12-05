@@ -1,8 +1,9 @@
 {
   "name": "restaurant-platform-",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "license": "MIT",
+  "description": "Multi-tenant restaurant platform: Fastify + Zod + Prisma API for menu, orders, payments, and receipts",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
